@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>비콘 출퇴근 기록</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        mypink: {
+                            50: '#fff1f2', 100: '#ffe4e6', 200: '#fecdd3',
+                            300: '#fda4af', 400: '#fb7185', 500: '#f43f5e',
+                            600: '#e11d48', 700: '#be123c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap');
+        body { font-family: 'Noto Sans KR', sans-serif; }
+        .bounce-click:active { transform: scale(0.96); transition: transform 0.1s; }
+    </style>
+</head>
+<body class="bg-mypink-50 flex items-center justify-center min-h-screen p-4">
+
+    <div class="bg-white p-8 rounded-3xl shadow-xl shadow-mypink-100 w-full max-w-md border border-mypink-100">
+        
+        <h2 class="text-2xl font-black text-center text-mypink-600 mb-8 tracking-tight">비콘 출퇴근 기록</h2>
+        
+        <div class="grid grid-cols-1 gap-5 mb-8">
+            <button onclick="handleRecord('지문')" class="bounce-click flex items-center justify-center gap-3 bg-mypink-500 hover:bg-mypink-600 text-white py-5 rounded-2xl font-bold text-lg shadow-lg shadow-mypink-200 transition-all">
+                <span class="text-2xl">☝️</span> 지문 인식
+            </button>
+            
+            <button onclick="handleRecord('카드')" class="bounce-click flex items-center justify-center gap-3 bg-mypink-100 hover:bg-mypink-200 text-mypink-700 py-5 rounded-2xl font-bold text-lg shadow-lg shadow-mypink-100 transition-all">
+                <span class="text-2xl">💳</span> 카드 태그
+            </button>
+        </div>
+
+        <div class="bg-mypink-50 rounded-2xl p-6 space-y-4 border border-mypink-100">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">🌸</span>
+                    <span class="text-mypink-700 font-bold">오늘의 출근</span>
+                </div>
+                <span id="startTime" class="text-mypink-600 font-black text-xl">-</span>
+            </div>
+            
+            <div class="border-t border-mypink-200 my-2"></div>
+
+            <div class="flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">🎀</span>
+                    <span class="text-mypink-700 font-bold">오늘의 퇴근</span>
+                </div>
+                <span id="endTime" class="text-mypink-400 font-black text-xl">-</span>
+            </div>
+        </div>
+
+        <div id="statusBox" class="mt-8 p-5 rounded-2xl bg-white text-mypink-700 text-center font-bold text-sm min-h-[64px] flex items-center justify-center border-2 border-dashed border-mypink-200 shadow-inner">
+            인증을 기다리고 있어요 💖
+        </div>
+        
+        <div class="text-center mt-6 text-xs text-mypink-300 font-medium">Beacon Attendance System</div>
+    </div>
+
+    <script>
+        // ★ 본인의 구글 웹 앱 URL을 여기에 넣어주세요
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxeY9t_gZ46wS7kD5O63OczERM9PNnwn4QKQfMBwqUPETrop-tHaVtjrgQfRi7hDj48Sg/exec"; 
+
+        let isFirstClickToday = true;
+
+        async function handleRecord(method) {
+            if (SCRIPT_URL.includes("YOUR_APPS_SCRIPT_URL")) {
+                alert("SCRIPT_URL을 설정해주세요!");
+                return;
+            }
+
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('ko-KR', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const dateStr = now.toLocaleDateString('ko-KR').replace(/ /g, '').replace(/\.$/, '');
+            
+            const statusBox = document.getElementById('statusBox');
+
+            // 화면 표시 및 메시지 로직
+            if (isFirstClickToday) {
+                document.getElementById('startTime').innerText = timeStr;
+                statusBox.innerText = "피텍에 출근 정보를 전송했습니다. 오늘도 화이팅! 💕";
+                isFirstClickToday = false;
+            } else {
+                document.getElementById('endTime').innerText = timeStr;
+                statusBox.innerText = "피텍 퇴근 정보를 제공 했습니다. 수고하셨어요! 🎀";
+            }
+
+            // 시각 효과
+            statusBox.classList.add('bg-mypink-400', 'text-white', 'border-mypink-400');
+
+            try {
+                // 구글 시트로 데이터 전송
+                fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    body: JSON.stringify({
+                        date: dateStr,
+                        time: timeStr,
+                        method: method
+                    })
+                });
+            } catch (e) {
+                console.error("전송 오류:", e);
+            }
+        }
+    </script>
+</body>
+</html>
